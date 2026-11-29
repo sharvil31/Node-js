@@ -70,16 +70,22 @@ export const register = async (req, res, next) => {
 export const login = async (req, res) => {
   const { email, password } = req.body;
 
-  const user = await User.findOne({ email }).lean();
+  const user = await User.findOne({ email });
 
   if (!user) {
     return res.status(404).json({ error: "Invalid Credentials" });
   }
 
-  const isPasswordValid = await bcrypt.compare(password, user.password);
+  const isPasswordValid = await user.comparePassword(password);
 
   if (!isPasswordValid) {
     return res.status(404).json({ error: "Invalid Credentials" });
+  }
+
+  // Restricting Multiple Device Access
+  const allSessions = await Session.find({ userId: user.id });
+  if (allSessions.length >= 2) {
+    await allSessions[0].deleteOne();
   }
 
   const session = await Session.create({ userId: user._id });
@@ -99,7 +105,9 @@ export const getCurrentUser = (req, res) => {
   });
 };
 
-export const logout = (req, res) => {
+export const logout = async (req, res) => {
+  const { sid } = req.signedCookies;
+  await Session.findByIdAndDelete(sid);
   res.clearCookie("sid");
   res.status(204).end();
 };
