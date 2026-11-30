@@ -6,8 +6,8 @@ const Register = () => {
   const BASE_URL = "http://localhost:4000";
 
   const [formData, setFormData] = useState({
-    name: "Anurag Singh",
-    email: "anuragprocodrr@gmail.com",
+    name: "Sharvil Amburle",
+    email: "amburlesarvil@gmail.com",
     password: "abcd",
   });
 

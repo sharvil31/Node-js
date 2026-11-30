@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -8,7 +9,7 @@ import authRoutes from "./routes/authRoutes.js";
 import checkAuth from "./middlewares/authMiddleware.js";
 import { connectDB } from "./config/db.js";
 
-const mySecretKey = "ProCodrr-storageApp-123$#";
+const mySecretKey = process.env.COOKIE_SECRET;
 
 await connectDB();
 

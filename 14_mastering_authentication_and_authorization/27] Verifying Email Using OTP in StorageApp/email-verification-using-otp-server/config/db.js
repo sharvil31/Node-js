@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 export async function connectDB() {
   try {
     await mongoose.connect(
-      "mongodb://anurag:anurag123@localhost:27017/storageApp"
+      "mongodb://sharvil:sharvil123@localhost:27017/storageApp"
     );
 
     console.log("Database connected");

@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 import OTP from "../models/otpModel.js";
 
-const resend = new Resend("API_KEY");
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function sendOtpService(email) {
   const otp = Math.floor(1000 + Math.random() * 9000).toString();
@@ -21,7 +21,7 @@ export async function sendOtpService(email) {
   `;
 
   await resend.emails.send({
-    from: "Storage App <otp@procodrr.dev>",
+    from: "Storage App <onboarding@resend.dev>",
     to: email,
     subject: "Storage App OTP",
     html,
