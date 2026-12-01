@@ -1,16 +1,18 @@
 import { Resend } from "resend";
 import OTP from "../models/otpModel.js";
 
+console.log("API KEY:", process.env.RESEND_API_KEY ? "Loaded" : "Missing");
+
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-export async function sendOtp(email) {
+export async function sendOtpService(email) {
   const otp = Math.floor(1000 + Math.random() * 9000).toString();
 
   // Upsert OTP (replace if it already exists)
   await OTP.findOneAndUpdate(
     { email },
     { otp, createdAt: new Date() },
-    { upsert: true }
+    { upsert: true },
   );
 
   const html = `
@@ -27,5 +29,5 @@ export async function sendOtp(email) {
     html,
   });
 
-  return { success: true, message: "OTP sent successfully" };
+  return { success: true, message: `OTP sent successfully on ${email}` };
 }

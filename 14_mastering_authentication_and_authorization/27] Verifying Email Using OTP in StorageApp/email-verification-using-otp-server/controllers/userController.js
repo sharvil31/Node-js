@@ -3,14 +3,21 @@ import Directory from "../models/directoryModel.js";
 import mongoose, { Types } from "mongoose";
 import bcrypt from "bcrypt";
 import Session from "../models/sessionModel.js";
+import OTP from "../models/otpModel.js";
 
 export const register = async (req, res, next) => {
-  const { name, email, password } = req.body;
+  const { name, email, password, otp } = req.body;
+
+  const otpRecord = await OTP.findOne({ email, otp });
+
+  if (!otpRecord) {
+    return res.status(400).json({ error: "Invalid or Expired OTP!" });
+  }
+
+  // delete otp record after register
+  await otpRecord.deleteOne();
 
   const session = await mongoose.startSession();
-
-  // hashing password with bcrypt
-  const hashedPassword = await bcrypt.hash(password, 12);
 
   try {
     const rootDirId = new Types.ObjectId();
@@ -34,7 +41,7 @@ export const register = async (req, res, next) => {
         _id: userId,
         name,
         email,
-        password: hashedPassword,
+        password,
         rootDirId,
       },
       { session },
