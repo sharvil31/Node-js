@@ -8,7 +8,7 @@ const userSchema = new Schema(
       required: true,
       minLength: [
         3,
-        "name field should a string with at least three characters",
+        "name field should be a string with at least 3 characters",
       ],
     },
     email: {
@@ -17,7 +17,7 @@ const userSchema = new Schema(
       unique: true,
       match: [
         /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+.[a-zA-Z]{2,}$/,
-        "please enter a valid email",
+        "Please enter a valid email",
       ],
     },
     password: {
@@ -27,17 +27,17 @@ const userSchema = new Schema(
     },
     rootDirId: {
       type: Schema.Types.ObjectId,
+      required: true,
       ref: "Directory",
     },
   },
-  {
-    strict: "throw",
-  }
+  { strict: "throw" },
 );
 
-userSchema.pre("save", async function () {
-  if (!this.isModified("password")) return;
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
   this.password = await bcrypt.hash(this.password, 12);
+  next();
 });
 
 userSchema.methods.comparePassword = async function (candidatePassword) {

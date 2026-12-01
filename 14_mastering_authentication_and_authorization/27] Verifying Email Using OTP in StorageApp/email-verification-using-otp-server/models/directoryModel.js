@@ -16,9 +16,7 @@ const directorySchema = new Schema(
       ref: "Directory",
     },
   },
-  {
-    strict: "throw",
-  }
+  { strict: "throw" },
 );
 
 const Directory = model("Directory", directorySchema);

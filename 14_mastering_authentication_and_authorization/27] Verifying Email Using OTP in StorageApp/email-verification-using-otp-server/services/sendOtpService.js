@@ -3,7 +3,7 @@ import OTP from "../models/otpModel.js";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-export async function sendOtpService(email) {
+export async function sendOtp(email) {
   const otp = Math.floor(1000 + Math.random() * 9000).toString();
 
   // Upsert OTP (replace if it already exists)
@@ -27,5 +27,5 @@ export async function sendOtpService(email) {
     html,
   });
 
-  return { success: true, message: `OTP sent successfully on ${email}` };
+  return { success: true, message: "OTP sent successfully" };
 }

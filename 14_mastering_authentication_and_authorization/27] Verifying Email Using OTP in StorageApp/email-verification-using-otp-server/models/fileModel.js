@@ -14,15 +14,15 @@ const fileSchema = new Schema(
       type: Schema.Types.ObjectId,
       required: true,
     },
+
     parentDirId: {
       type: Schema.Types.ObjectId,
       ref: "Directory",
     },
   },
-  {
-    strict: "throw",
-  }
+  { strict: "throw" },
 );
 
 const File = model("File", fileSchema);
+
 export default File;

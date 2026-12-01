@@ -1,3 +1,5 @@
+// note: validation schmas already added manually to MongoDB Compass. This is only store here to track with git.
+
 import mongoose from "mongoose";
 import { connectDB } from "./db.js";
 
@@ -8,11 +10,11 @@ try {
   const db = mongoose.connection.db;
   const command = "collMod";
 
+  // Users validations
   await db.command({
     [command]: "users",
     validator: {
       $jsonSchema: {
-        bsonType: "object",
         required: ["_id", "name", "email", "password", "rootDirId"],
         properties: {
           _id: {
@@ -22,12 +24,12 @@ try {
             bsonType: "string",
             minLength: 3,
             description:
-              "name field should a string with at least three characters",
+              "name field should be a string with at least 3 characters",
           },
           email: {
             bsonType: "string",
-            description: "please enter a valid email",
             pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+.[a-zA-Z]{2,}$",
+            description: "Please enter a valid email",
           },
           password: {
             bsonType: "string",
@@ -47,11 +49,11 @@ try {
     validationLevel: "strict",
   });
 
+  // directories validations
   await db.command({
     [command]: "directories",
     validator: {
       $jsonSchema: {
-        bsonType: "object",
         required: ["_id", "name", "userId", "parentDirId"],
         properties: {
           _id: {
@@ -77,11 +79,11 @@ try {
     validationLevel: "strict",
   });
 
+  // Files validations
   await db.command({
     [command]: "files",
     validator: {
       $jsonSchema: {
-        bsonType: "object",
         required: ["_id", "name", "extension", "userId", "parentDirId"],
         properties: {
           _id: {
@@ -109,8 +111,8 @@ try {
     validationAction: "error",
     validationLevel: "strict",
   });
-} catch (err) {
-  console.log("Error setting up the database", err);
+} catch (error) {
+  console.log("Error setting up the database", error);
 } finally {
-  await client.close();
+  client.close();
 }
