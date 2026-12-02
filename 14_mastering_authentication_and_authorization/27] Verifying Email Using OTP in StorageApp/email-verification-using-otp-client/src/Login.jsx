@@ -12,6 +12,16 @@ const Login = () => {
 
   // serverError will hold the error message from the server
   const [serverError, setServerError] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  // OTP state
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [otpError, setOtpError] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [countdown, setCountdown] = useState(0);
 
   const navigate = useNavigate();
 
@@ -29,8 +39,77 @@ const Login = () => {
     }));
   };
 
+  // Send OTP handler
+  const handleSendOtp = async () => {
+    const { email } = formData;
+    if (!email) {
+      setOtpError("Please enter your email first.");
+      return;
+    }
+
+    try {
+      setIsSending(true);
+      const res = await fetch(`${BASE_URL}/auth/send-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        setOtpSent(true);
+        setCountdown(60); // allow resend after 60s
+        setOtpError("");
+      } else {
+        setOtpError(data.error || "Failed to send OTP.");
+      }
+    } catch (err) {
+      console.error(err);
+      setOtpError("Something went wrong sending OTP.");
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  // Verify OTP handler
+  const handleVerifyOtp = async () => {
+    const { email } = formData;
+    if (!otp) {
+      setOtpError("Please enter OTP.");
+      return;
+    }
+
+    try {
+      setIsVerifying(true);
+      const res = await fetch(`${BASE_URL}/auth/verify-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, otp }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        setOtpVerified(true);
+        setOtpError("");
+      } else {
+        setOtpError(data.error || "Invalid or expired OTP.");
+      }
+    } catch (err) {
+      console.error(err);
+      setOtpError("Something went wrong verifying OTP.");
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSuccess(false);
+
+    if (!otpVerified) {
+      setOtpError("Please verify your email with OTP before registering.");
+      return;
+    }
 
     try {
       const response = await fetch(`${BASE_URL}/user/login`, {
@@ -47,6 +126,7 @@ const Login = () => {
         // If there's an error, set the serverError message
         setServerError(data.error);
       } else {
+        setIsSuccess(true);
         // On success, navigate to home or any other protected route
         navigate("/");
       }
@@ -85,21 +165,74 @@ const Login = () => {
           <label htmlFor="password" className="label">
             Password
           </label>
-          <input
-            className={`input ${hasError ? "input-error" : ""}`}
-            type="password"
-            id="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            placeholder="Enter your password"
-            required
-          />
+          <div className="otp-wrapper">
+            <input
+              className={`input ${hasError ? "input-error" : ""}`}
+              type="password"
+              id="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              placeholder="Enter your password"
+              required
+            />
+            <button
+              type="button"
+              className="otp-button"
+              onClick={handleSendOtp}
+              disabled={isSending || countdown > 0}
+            >
+              {isSending
+                ? "Sending..."
+                : countdown > 0
+                  ? `${countdown}s`
+                  : "Send OTP"}
+            </button>
+          </div>
           {/* Absolutely-positioned error message below password field */}
           {serverError && <span className="error-msg">{serverError}</span>}
         </div>
 
-        <button type="submit" className="submit-button">
+        {/* OTP Input + Verify */}
+        {otpSent && (
+          <div className="form-group">
+            <label htmlFor="otp" className="label">
+              Enter OTP
+            </label>
+            <div className="otp-wrapper">
+              <input
+                className="input"
+                type="text"
+                id="otp"
+                name="otp"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                placeholder="4-digit OTP"
+                maxLength={4}
+                required
+              />
+              <button
+                type="button"
+                className="otp-button"
+                onClick={handleVerifyOtp}
+                disabled={isVerifying || otpVerified}
+              >
+                {isVerifying
+                  ? "Verifying..."
+                  : otpVerified
+                    ? "Verified"
+                    : "Verify OTP"}
+              </button>
+            </div>
+            {otpError && <span className="error-msg">{otpError}</span>}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          className={`submit-button ${isSuccess ? "success" : ""}`}
+          disabled={!otpVerified || isSuccess}
+        >
           Login
         </button>
       </form>

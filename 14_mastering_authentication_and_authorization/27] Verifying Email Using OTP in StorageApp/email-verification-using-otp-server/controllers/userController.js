@@ -1,7 +1,6 @@
 import User from "../models/userModel.js";
 import Directory from "../models/directoryModel.js";
 import mongoose, { Types } from "mongoose";
-import bcrypt from "bcrypt";
 import Session from "../models/sessionModel.js";
 import OTP from "../models/otpModel.js";
 
