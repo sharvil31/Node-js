@@ -2,7 +2,7 @@ const button = document.querySelector("button");
 
 const clientId = "CLIENT_ID";
 const clientSecret = "CLIENT_SECRET";
-const redirectUrl = "http://localhost:5500";
+const redirectUrl = "http://localhost:5500/callback.html";
 const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${clientId}&scope=openid email profile&redirect_uri=${redirectUrl}`;
 
 button.addEventListener("click", () => {
@@ -12,15 +12,6 @@ button.addEventListener("click", () => {
 window.addEventListener("message", ({ data }) => {
   fetchIdToken(data.code);
 });
-
-if (window.name === "auth-popup") {
-  console.log("Running localhost:5500 inside the popup...");
-  const code = new URLSearchParams(location.search).get("code");
-  if (code) {
-    window.opener.postMessage({ code });
-    window.close();
-  }
-}
 
 const fetchIdToken = async (code) => {
   const payload = `code=${code}&client_id=${clientId}&client_secret=${clientSecret}&redirect_uri=${redirectUrl}&grant_type=authorization_code`;
