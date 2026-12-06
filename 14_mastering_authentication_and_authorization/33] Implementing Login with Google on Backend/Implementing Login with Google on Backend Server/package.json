@@ -1,0 +1,9 @@
+{
+  "name": "Creating-a-Different-Page-for-Redirect-URL-Server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  }
+}
