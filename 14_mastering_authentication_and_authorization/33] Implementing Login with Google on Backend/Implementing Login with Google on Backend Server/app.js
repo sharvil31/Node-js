@@ -13,26 +13,26 @@ app.use(
   cors({
     origin: "http://localhost:5500",
     credentials: true,
-  }),
+  })
 );
 
 app.use(express.json());
 app.use(cookieParser());
 
-app.get("/auth/google/callback", async (req, res) => {
+app.post("/auth/google/callback", async (req, res) => {
   const { sid } = req.cookies;
   const existingSession = sessions.find(({ sessionId }) => sid === sessionId);
   if (existingSession) {
     return res.json({ message: "Already logged in." });
   }
 
-  const { code } = req.query;
+  const { code } = req.body;
   const { sub, email, name, picture } = await fetchUserFromGoogle(code);
   const existingUser = users.find(({ id }) => id === sub);
 
   if (existingUser) {
     const existingSessionIndex = sessions.findIndex(
-      ({ userId }) => userId === sub,
+      ({ userId }) => userId === sub
     );
 
     const sessionId = crypto.randomUUID();
@@ -44,8 +44,11 @@ app.get("/auth/google/callback", async (req, res) => {
     }
 
     await writeFile("sessionsDB.json", JSON.stringify(sessions, null, 2));
-    res.redirect(`http://localhost:5500/callback.html?sid=${sessionId}`);
-    return res.end();
+    res.cookie("sid", sessionId, {
+      maxAge: 1000 * 60 * 60 * 24 * 7,
+      httpOnly: true,
+    });
+    return res.json(existingUser);
   }
 
   const newUser = { id: sub, email, name, picture };
@@ -54,17 +57,11 @@ app.get("/auth/google/callback", async (req, res) => {
   const sessionId = crypto.randomUUID();
   sessions.push({ sessionId, userId: sub });
   await writeFile("sessionsDB.json", JSON.stringify(sessions, null, 2));
-  res.redirect(`http://localhost:5500/callback.html?sid=${sessionId}`);
-  return res.end();
-});
-
-app.get("/session-cookie", async (req, res) => {
-  const { sid } = req.query;
-  res.cookie("sid", sid, {
+  res.cookie("sid", sessionId, {
     maxAge: 1000 * 60 * 60 * 24 * 7,
     httpOnly: true,
   });
-  res.end();
+  res.json(newUser);
 });
 
 app.get("/profile", async (req, res) => {
@@ -78,6 +75,7 @@ app.get("/profile", async (req, res) => {
   if (!existingUser) {
     return res.status(404).json({ error: "User not found." });
   }
+
   return res.json(existingUser);
 });
 

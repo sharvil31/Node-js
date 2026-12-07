@@ -10,5 +10,15 @@ button.addEventListener("click", () => {
 });
 
 window.addEventListener("message", async ({ data }) => {
-  if (data.message === "success") location.href = "/";
+  const response = await fetch(`${baseURL}/auth/google/callback`, {
+    method: "POST",
+    body: JSON.stringify(data),
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
+  const responseData = await response.json();
+  console.log(responseData);
+  location.href = "/";
 });
