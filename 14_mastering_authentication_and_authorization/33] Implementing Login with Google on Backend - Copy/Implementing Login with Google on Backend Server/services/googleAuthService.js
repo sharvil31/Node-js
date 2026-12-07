@@ -1,6 +1,7 @@
-const clientId = "CLIENT_ID";
+const clientId =
+  "CLIENT_ID";
 const clientSecret = "CLIENT_SECRET";
-const redirectUrl = "http://localhost:5500/callback.html";
+const redirectUrl = "http://localhost:4000/auth/google/callback";
 
 export async function fetchUserFromGoogle(code) {
   console.log("Running fetchIdToken function...");

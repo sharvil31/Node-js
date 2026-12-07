@@ -1,6 +1,6 @@
 const nameElement = document.querySelector("#name");
 const emailElement = document.querySelector("#email");
-const imageElement = document.createElement("img");
+const imageElement = document.querySelector("img");
 const logoutButton = document.querySelector("button");
 
 const baseURL = "http://localhost:4000";
@@ -28,6 +28,4 @@ const { name: fullName, email, picture } = await response.json();
 
 nameElement.textContent = fullName;
 emailElement.textContent = email;
-
 imageElement.src = picture;
-document.body.appendChild(imageElement);
