@@ -1,5 +1,4 @@
-const clientId =
-  "CLIENT_ID";
+const clientId = "CLIENT_ID";
 const clientSecret = "CLIENT_SECRET";
 const redirectUrl = "http://localhost:4000/auth/google/callback";
 

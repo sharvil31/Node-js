@@ -19,6 +19,15 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+app.get("/auth/google", (req, res) => {
+  const clientId = "CLIENT_ID";
+  const redirectUrl = "http://localhost:4000/auth/google/callback";
+  const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${clientId}&scope=openid email profile&redirect_uri=${redirectUrl}`;
+
+  res.redirect(authUrl);
+  res.end();
+});
+
 app.get("/auth/google/callback", async (req, res) => {
   const { sid } = req.cookies;
   const existingSession = sessions.find(({ sessionId }) => sid === sessionId);
