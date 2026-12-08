@@ -21,6 +21,7 @@ export async function fetchUserFromGoogle(code) {
     return;
   }
 
+  console.log(data.id_token);
   const userToken = data.id_token.split(".")[1];
   const userData = JSON.parse(atob(userToken));
   return userData;
