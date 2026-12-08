@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 
 const clientId = "CLIENT_ID";
 
-const token = "JWT_TOKEN";
+const token = "JWT_TOKEN"; // open powershell (for token without new lines) and login with google to generate token. token expires after 1 hour
 
 const publicKey = `PUBLIC_PEM_KEY`; // decode jwt token with jwt.io
 

@@ -1,0 +1,12 @@
+{
+  "name": "Using-Google-Auth-Library-for-Verification",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  },
+  "dependencies": {
+    "google-auth-library": "^11.4.0"
+  }
+}
