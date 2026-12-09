@@ -10,6 +10,12 @@ const client = new OAuth2Client({
   redirectUri: redirectUrl,
 });
 
+export const generateGoogleAuthUrl = () => {
+  return client.generateAuthUrl({
+    scope: ["email", "profile", "openid"],
+  });
+};
+
 export async function fetchUserFromGoogle(code) {
   console.log("Running fetchIdToken function...");
 

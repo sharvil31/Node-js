@@ -1,7 +1,10 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { fetchUserFromGoogle } from "./services/googleAuthService.js";
+import {
+  fetchUserFromGoogle,
+  generateGoogleAuthUrl,
+} from "./services/googleAuthService.js";
 import { writeFile } from "fs/promises";
 import users from "./usersDB.json" with { type: "json" };
 import sessions from "./sessionsDB.json" with { type: "json" };
@@ -20,11 +23,8 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.get("/auth/google", (req, res) => {
-  const clientId = "CLIENT_ID";
-  const redirectUrl = "http://localhost:4000/auth/google/callback";
-  const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${clientId}&scope=openid email profile&redirect_uri=${redirectUrl}`;
-
-  res.redirect(authUrl);
+  const googleAuthUrl = generateGoogleAuthUrl();
+  res.redirect(googleAuthUrl);
   res.end();
 });
 
