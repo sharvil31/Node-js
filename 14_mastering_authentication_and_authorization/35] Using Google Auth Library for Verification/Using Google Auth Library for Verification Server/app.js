@@ -36,35 +36,40 @@ app.get("/auth/google/callback", async (req, res) => {
   }
 
   const { code } = req.query;
-  const { sub, email, name, picture } = await fetchUserFromGoogle(code);
-  const existingUser = users.find(({ id }) => id === sub);
 
-  if (existingUser) {
-    const existingSessionIndex = sessions.findIndex(
-      ({ userId }) => userId === sub,
-    );
+  if (code) {
+    const { sub, email, name, picture } = await fetchUserFromGoogle(code);
+    const existingUser = users.find(({ id }) => id === sub);
 
-    const sessionId = crypto.randomUUID();
+    if (existingUser) {
+      const existingSessionIndex = sessions.findIndex(
+        ({ userId }) => userId === sub,
+      );
 
-    if (existingSessionIndex === -1) {
-      sessions.push({ sessionId, userId: sub });
-    } else {
-      sessions[existingSessionIndex].sessionId = sessionId;
+      const sessionId = crypto.randomUUID();
+
+      if (existingSessionIndex === -1) {
+        sessions.push({ sessionId, userId: sub });
+      } else {
+        sessions[existingSessionIndex].sessionId = sessionId;
+      }
+
+      await writeFile("sessionsDB.json", JSON.stringify(sessions, null, 2));
+      res.redirect(`http://localhost:5500/callback.html?sid=${sessionId}`);
+      return res.end();
     }
 
+    const newUser = { id: sub, email, name, picture };
+    users.push(newUser);
+    await writeFile("usersDB.json", JSON.stringify(users, null, 2));
+    const sessionId = crypto.randomUUID();
+    sessions.push({ sessionId, userId: sub });
     await writeFile("sessionsDB.json", JSON.stringify(sessions, null, 2));
     res.redirect(`http://localhost:5500/callback.html?sid=${sessionId}`);
     return res.end();
+  } else {
+    res.redirect(`http://localhost:5500/callback.html?error=true`);
   }
-
-  const newUser = { id: sub, email, name, picture };
-  users.push(newUser);
-  await writeFile("usersDB.json", JSON.stringify(users, null, 2));
-  const sessionId = crypto.randomUUID();
-  sessions.push({ sessionId, userId: sub });
-  await writeFile("sessionsDB.json", JSON.stringify(sessions, null, 2));
-  res.redirect(`http://localhost:5500/callback.html?sid=${sessionId}`);
-  return res.end();
 });
 
 app.get("/session-cookie", async (req, res) => {
