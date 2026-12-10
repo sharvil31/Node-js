@@ -22,12 +22,14 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+// Generate AuthURL and Redirect
 app.get("/auth/google", (req, res) => {
   const googleAuthUrl = generateGoogleAuthUrl();
   res.redirect(googleAuthUrl);
   res.end();
 });
 
+// Extract Auth Code and Exchange  for ID Token
 app.get("/auth/google/callback", async (req, res) => {
   const { sid } = req.cookies;
   const existingSession = sessions.find(({ sessionId }) => sid === sessionId);

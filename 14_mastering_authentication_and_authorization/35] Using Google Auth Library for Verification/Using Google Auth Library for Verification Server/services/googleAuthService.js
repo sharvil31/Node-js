@@ -2,12 +2,13 @@ import { OAuth2Client } from "google-auth-library";
 
 const clientId = "CLIENT_ID";
 const clientSecret = "CLIENT_SECRET";
-const redirectUrl = "http://localhost:4000/auth/google/callback";
+const redirectUri = "http://localhost:4000/auth/google/callback";
 
+// Setting
 const client = new OAuth2Client({
   clientId,
   clientSecret,
-  redirectUri: redirectUrl,
+  redirectUri,
 });
 
 client._clientId;
