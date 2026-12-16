@@ -23,3 +23,10 @@ export default async function checkAuth(req, res, next) {
   req.user = user;
   next();
 }
+
+export const checkNotRegularUser = (req, res, next) => {
+  if (req.user.role !== "User") return next();
+  return res
+    .status(403)
+    .json({ error: "You don't have permission to access users" });
+};

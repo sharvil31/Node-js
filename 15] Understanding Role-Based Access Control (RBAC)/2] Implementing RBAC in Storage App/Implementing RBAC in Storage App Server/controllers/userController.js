@@ -135,6 +135,15 @@ export const logout = async (req, res) => {
   res.status(204).end();
 };
 
+export const logoutUserById = async (req, res, next) => {
+  try {
+    await Session.deleteMany({ userId: req.params.userId });
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const logoutAll = async (req, res) => {
   const { sid } = req.signedCookies;
   const session = await Session.findById(sid);

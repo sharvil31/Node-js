@@ -1,25 +1,35 @@
 import { useState } from "react";
-import "./UsersPage.css";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import "./UsersPage.css";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
   const [userName, setUserName] = useState("Guest User");
-  const [userEmail, setUserEmail] = useState("guest@example.com");
   const [userRole, setUserRole] = useState("User");
 
   const navigate = useNavigate();
 
-  const logoutUser = (userId) => {
-    alert(`Logging out user with ID: ${userId}`);
-    setUsers((prevUsers) =>
-      prevUsers.map((user) =>
-        user.id === userId ? { ...user, isLoggedIn: false } : user,
-      ),
-    );
+  const logoutUser = async (user) => {
+    const { id, email } = user;
+    const isLogoutConfirmed = confirm(`You are about to logout a ${email}.`);
+    if (!isLogoutConfirmed) return;
+    try {
+      const response = await fetch(`${BASE_URL}/users/${id}/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (response.ok) {
+        console.log("Logged out successfully");
+        fetchUsers();
+      } else {
+        console.error("Logout failed");
+      }
+    } catch (err) {
+      console.error("Logout error:", err);
+    }
   };
 
   async function fetchUser() {
@@ -31,9 +41,7 @@ export default function UsersPage() {
         const data = await response.json();
         // Set user info if logged in
         setUserName(data.name);
-        setUserEmail(data.email);
         setUserRole(data.role);
-        setLoggedIn(true);
       } else if (response.status === 401) {
         navigate("/login");
       } else {
@@ -97,7 +105,7 @@ export default function UsersPage() {
               <td>
                 <button
                   className="logout-button"
-                  onClick={() => logoutUser(user.id)}
+                  onClick={() => logoutUser(user)}
                   disabled={!user.isLoggedIn}
                 >
                   Logout

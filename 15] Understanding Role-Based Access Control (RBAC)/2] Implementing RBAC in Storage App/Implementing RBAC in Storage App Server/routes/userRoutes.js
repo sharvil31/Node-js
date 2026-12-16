@@ -1,11 +1,14 @@
 import express from "express";
-import checkAuth from "../middlewares/authMiddleware.js";
+import checkAuth, {
+  checkNotRegularUser,
+} from "../middlewares/authMiddleware.js";
 import {
   getAllUsers,
   getCurrentUser,
   login,
   logout,
   logoutAll,
+  logoutUserById,
   register,
 } from "../controllers/userController.js";
 
@@ -14,16 +17,12 @@ const router = express.Router();
 router.post("/user/register", register);
 router.post("/user/login", login);
 router.get("/user", checkAuth, getCurrentUser);
-router.get(
-  "/users",
+router.get("/users", checkAuth, checkNotRegularUser, getAllUsers);
+router.post(
+  "/users/:userId/logout",
   checkAuth,
-  (req, res, next) => {
-    if (req.user.role !== "User") return next();
-    return res
-      .status(403)
-      .json({ error: "You don't have permission to access users" });
-  },
-  getAllUsers,
+  checkNotRegularUser,
+  logoutUserById,
 );
 router.post("/user/logout", logout);
 router.post("/user/logout-all", logoutAll);
