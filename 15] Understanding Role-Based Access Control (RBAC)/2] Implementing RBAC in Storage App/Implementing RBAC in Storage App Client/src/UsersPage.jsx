@@ -14,6 +14,11 @@ export default function UsersPage() {
 
   const logoutUser = async (user) => {
     const { id, email } = user;
+    console.log(user)
+    if (userRole === "Manager" && user.role === "Admin") {
+      alert("You are not authorized to logout this user");
+      return;
+    }
     const isLogoutConfirmed = confirm(`You are about to logout a ${email}.`);
     if (!isLogoutConfirmed) return;
     try {

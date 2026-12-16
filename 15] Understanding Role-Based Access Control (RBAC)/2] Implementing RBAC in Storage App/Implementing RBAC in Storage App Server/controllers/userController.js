@@ -119,10 +119,11 @@ export const getAllUsers = async (req, res) => {
   const allSessionsUserId = allSessions.map(({ userId }) => userId.toString());
   const allSessionsUserIdSet = new Set(allSessionsUserId);
 
-  const transformedUsers = allUsers.map(({ _id, name, email }) => ({
+  const transformedUsers = allUsers.map(({ _id, name, email, role }) => ({
     id: _id,
     name,
     email,
+    role,
     isLoggedIn: allSessionsUserIdSet.has(_id.toString()),
   }));
   res.status(200).json(transformedUsers);
@@ -137,6 +138,14 @@ export const logout = async (req, res) => {
 
 export const logoutUserById = async (req, res, next) => {
   try {
+    const user = await User.findById(req.params.userId).lean();
+    console.log(user)
+    if (user.role === "Admin") {
+      return res
+        .status(403)
+        .json({ error: "You are not authorized to logout this user" });
+    }
+
     await Session.deleteMany({ userId: req.params.userId });
     res.status(204).end();
   } catch (error) {
