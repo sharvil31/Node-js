@@ -7,6 +7,9 @@ const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
+  const [userName, setUserName] = useState("Guest User");
+  const [userEmail, setUserEmail] = useState("guest@example.com");
+  const [userRole, setUserRole] = useState("User");
 
   const navigate = useNavigate();
 
@@ -19,31 +22,61 @@ export default function UsersPage() {
     );
   };
 
-  useEffect(() => {
-    async function fetchUsers() {
-      try {
-        const response = await fetch(`${BASE_URL}/users`, {
-          credentials: "include",
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setUsers(data);
-        } else if (response.status === 403) {
-          navigate("/");
-        } else {
-          // Handle other error statuses if needed
-          console.error("Error fetching users data:", response.status);
-        }
-      } catch (err) {
-        console.error("Error fetching users data:", err);
+  async function fetchUser() {
+    try {
+      const response = await fetch(`${BASE_URL}/user`, {
+        credentials: "include",
+      });
+      if (response.ok) {
+        const data = await response.json();
+        // Set user info if logged in
+        setUserName(data.name);
+        setUserEmail(data.email);
+        setUserRole(data.role);
+        setLoggedIn(true);
+      } else if (response.status === 401) {
+        navigate("/login");
+      } else {
+        // Handle other error statuses if needed
+        console.error("Error fetching user info:", response.status);
       }
+    } catch (err) {
+      console.error("Error fetching user info:", err);
     }
+  }
+
+  async function fetchUsers() {
+    try {
+      const response = await fetch(`${BASE_URL}/users`, {
+        credentials: "include",
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setUsers(data);
+      } else if (response.status === 403) {
+        navigate("/");
+      } else if (response.status === 401) {
+        navigate("/login");
+      } else {
+        // Handle other error statuses if needed
+        console.error("Error fetching users data:", response.status);
+      }
+    } catch (err) {
+      console.error("Error fetching users data:", err);
+    }
+  }
+
+  useEffect(() => {
     fetchUsers();
+    fetchUser();
   }, []);
 
   return (
     <div className="users-container">
       <h1 className="title">All Users</h1>
+      <h4>
+        {userName}: {userRole}
+      </h4>
       <table className="user-table">
         <thead>
           <tr>
@@ -51,6 +84,7 @@ export default function UsersPage() {
             <th>Email</th>
             <th>Status</th>
             <th></th>
+            {userRole === "Admin" && <th></th>}
           </tr>
         </thead>
         <tbody>
@@ -59,6 +93,7 @@ export default function UsersPage() {
               <td>{user.name}</td>
               <td>{user.email}</td>
               <td>{user.isLoggedIn ? "Logged In" : "Logged Out"}</td>
+
               <td>
                 <button
                   className="logout-button"
@@ -68,6 +103,16 @@ export default function UsersPage() {
                   Logout
                 </button>
               </td>
+              {userRole === "Admin" && (
+                <td>
+                  <button
+                    className="delete-button"
+                    onClick={() => console.log(user.id)}
+                  >
+                    Delete
+                  </button>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

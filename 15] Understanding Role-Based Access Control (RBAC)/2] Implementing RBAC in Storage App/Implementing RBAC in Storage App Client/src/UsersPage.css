@@ -26,7 +26,7 @@
   background-color: #f3f3f3;
 }
 
-.logout-button {
+.logout-button, .delete-button {
   padding: 6px 12px;
   font-size: 14px;
   border: none;
@@ -35,6 +35,10 @@
   color: white;
   cursor: pointer;
   transition: background-color 0.2s;
+}
+
+.delete-button {
+  background-color: crimson;
 }
 
 .logout-button:disabled {
