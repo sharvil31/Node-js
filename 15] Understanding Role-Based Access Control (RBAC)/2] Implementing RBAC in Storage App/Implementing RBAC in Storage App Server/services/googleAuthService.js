@@ -2,8 +2,6 @@ import { OAuth2Client } from "google-auth-library";
 
 const clientId = process.env.CLIENT_ID;
 
-console.log(clientId)
-
 const client = new OAuth2Client({ clientId });
 
 export async function verifyIdToken(idToken) {

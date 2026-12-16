@@ -1,11 +1,14 @@
 import { useState } from "react";
 import "./UsersPage.css";
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
+
+  const navigate = useNavigate();
 
   const logoutUser = (userId) => {
     alert(`Logging out user with ID: ${userId}`);
@@ -25,6 +28,8 @@ export default function UsersPage() {
         if (response.ok) {
           const data = await response.json();
           setUsers(data);
+        } else if (response.status === 403) {
+          navigate("/");
         } else {
           // Handle other error statuses if needed
           console.error("Error fetching users data:", response.status);
@@ -45,7 +50,7 @@ export default function UsersPage() {
             <th>Name</th>
             <th>Email</th>
             <th>Status</th>
-            <th></th> {/* Logout button column */}
+            <th></th>
           </tr>
         </thead>
         <tbody>

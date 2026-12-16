@@ -39,7 +39,10 @@ try {
             bsonType: "objectId",
           },
           picture: {
-            bsonType: "string"
+            bsonType: "string",
+          },
+          role: {
+            enum: ["Admin", "Manager", "User"],
           },
           __v: {
             bsonType: "int",
