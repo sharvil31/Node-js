@@ -33,6 +33,15 @@ export const loginWithGoogle = async (req, res, next) => {
   const user = await User.findOne({ email }).select("-__v");
 
   if (user) {
+    if (user.deleted) {
+      return res
+        .status(403)
+        .json({
+          message:
+            "Your account has been deleted. Contact app admin to recover.",
+        });
+    }
+
     // Restricting Multiple Device Access
     const allSessions = await Session.find({ userId: user.id });
     if (allSessions.length >= 2) {

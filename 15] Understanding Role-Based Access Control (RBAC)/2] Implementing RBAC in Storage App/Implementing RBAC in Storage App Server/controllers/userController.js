@@ -2,11 +2,18 @@ import User from "../models/userModel.js";
 import Directory from "../models/directoryModel.js";
 import mongoose, { Types } from "mongoose";
 import Session from "../models/sessionModel.js";
-import File from "../models/fileModel.js";
 import OTP from "../models/otpModel.js";
 
 export const register = async (req, res, next) => {
   const { name, email, password, otp } = req.body;
+
+  const user = await User.findOne({ email }).lean();
+
+  if (user && user.deleted) {
+    return res.status(403).json({
+      message: "Your account has been deleted. Contact app admin to recover.",
+    });
+  }
 
   const otpRecord = await OTP.findOne({ email, otp });
 
@@ -79,6 +86,12 @@ export const login = async (req, res) => {
 
   const user = await User.findOne({ email });
 
+  if (user.deleted) {
+    return res.status(403).json({
+      message: "Your account has been deleted. Contact app admin to recover.",
+    });
+  }
+
   if (!user) {
     return res.status(404).json({ error: "Invalid Credentials" });
   }
@@ -115,7 +128,7 @@ export const getCurrentUser = (req, res) => {
 };
 
 export const getAllUsers = async (req, res) => {
-  const allUsers = await User.find().lean();
+  const allUsers = await User.find({ deleted: false }).lean();
   const allSessions = await Session.find().lean();
   const allSessionsUserId = allSessions.map(({ userId }) => userId.toString());
   const allSessionsUserIdSet = new Set(allSessionsUserId);
@@ -162,11 +175,39 @@ export const logoutAll = async (req, res) => {
   res.status(204).end();
 };
 
+// export const deleteUserById = async (req, res, next) => {
+//   const { userId } = req.params;
+//   const { _id } = req.user;
+//   try {
+//     console.log(req.user._id)
+//     const user = await User.findById(userId).lean();
+//     console.log(user);
+
+//     if (userId === _id.toString()) {
+//       return res.status(403).json({ error: "You cannot delete yourself" });
+//     }
+
+//     if (user.role === "Admin") {
+//       return res
+//         .status(403)
+//         .json({ error: "You are not authorized to delete this user" });
+//     }
+
+//     await Session.deleteMany({ userId });
+//     await File.deleteMany({ userId });
+//     await Directory.deleteMany({ userId });
+//     await User.findByIdAndDelete(userId);
+//     res.status(204).end();
+//   } catch (error) {
+//     next(error);
+//   }
+// };
+
 export const deleteUserById = async (req, res, next) => {
   const { userId } = req.params;
   const { _id } = req.user;
   try {
-    console.log(req.user._id)
+    console.log(req.user._id);
     const user = await User.findById(userId).lean();
     console.log(user);
 
@@ -181,9 +222,7 @@ export const deleteUserById = async (req, res, next) => {
     }
 
     await Session.deleteMany({ userId });
-    await File.deleteMany({ userId });
-    await Directory.deleteMany({ userId });
-    await User.findByIdAndDelete(userId);
+    await User.findByIdAndUpdate(userId, { deleted: true });
     res.status(204).end();
   } catch (error) {
     next(error);

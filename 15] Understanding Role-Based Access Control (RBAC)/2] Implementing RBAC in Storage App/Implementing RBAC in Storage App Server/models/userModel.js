@@ -38,6 +38,10 @@ const userSchema = new Schema(
       enum: ["Admin", "Manager", "User"],
       default: "User",
     },
+    deleted: {
+      type: Boolean,
+      default: false,
+    },
   },
   { strict: "throw" },
 );

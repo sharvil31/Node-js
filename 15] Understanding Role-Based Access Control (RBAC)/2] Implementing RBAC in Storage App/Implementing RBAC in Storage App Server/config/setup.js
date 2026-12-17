@@ -44,6 +44,9 @@ try {
           role: {
             enum: ["Admin", "Manager", "User"],
           },
+          deleted: {
+            bsonType: "bool",
+          },
           __v: {
             bsonType: "int",
           },
