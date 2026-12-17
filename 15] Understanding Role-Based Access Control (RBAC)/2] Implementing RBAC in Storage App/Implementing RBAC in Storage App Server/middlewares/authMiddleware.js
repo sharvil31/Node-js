@@ -30,3 +30,10 @@ export const checkNotRegularUser = (req, res, next) => {
     .status(403)
     .json({ error: "You don't have permission to access users" });
 };
+
+export const checkIsAdminUser = (req, res, next) => {
+  if (req.user.role === "Admin") return next();
+  return res
+    .status(403)
+    .json({ error: "You don't have permission to delete users" });
+};

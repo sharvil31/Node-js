@@ -1,8 +1,10 @@
 import express from "express";
 import checkAuth, {
+  checkIsAdminUser,
   checkNotRegularUser,
 } from "../middlewares/authMiddleware.js";
 import {
+  deleteUserById,
   getAllUsers,
   getCurrentUser,
   login,
@@ -17,6 +19,9 @@ const router = express.Router();
 router.post("/user/register", register);
 router.post("/user/login", login);
 router.get("/user", checkAuth, getCurrentUser);
+router.post("/user/logout", logout);
+router.post("/user/logout-all", logoutAll);
+
 router.get("/users", checkAuth, checkNotRegularUser, getAllUsers);
 router.post(
   "/users/:userId/logout",
@@ -24,7 +29,11 @@ router.post(
   checkNotRegularUser,
   logoutUserById,
 );
-router.post("/user/logout", logout);
-router.post("/user/logout-all", logoutAll);
+router.delete(
+  "/users/:userId/delete",
+  checkAuth,
+  checkIsAdminUser,
+  deleteUserById,
+);
 
 export default router;

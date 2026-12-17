@@ -2,6 +2,7 @@ import User from "../models/userModel.js";
 import Directory from "../models/directoryModel.js";
 import mongoose, { Types } from "mongoose";
 import Session from "../models/sessionModel.js";
+import File from "../models/fileModel.js";
 import OTP from "../models/otpModel.js";
 
 export const register = async (req, res, next) => {
@@ -139,7 +140,7 @@ export const logout = async (req, res) => {
 export const logoutUserById = async (req, res, next) => {
   try {
     const user = await User.findById(req.params.userId).lean();
-    console.log(user)
+    console.log(user);
     if (user.role === "Admin") {
       return res
         .status(403)
@@ -159,4 +160,32 @@ export const logoutAll = async (req, res) => {
   await Session.deleteMany({ userId: session.userId });
   res.clearCookie("sid");
   res.status(204).end();
+};
+
+export const deleteUserById = async (req, res, next) => {
+  const { userId } = req.params;
+  const { _id } = req.user;
+  try {
+    console.log(req.user._id)
+    const user = await User.findById(userId).lean();
+    console.log(user);
+
+    if (userId === _id.toString()) {
+      return res.status(403).json({ error: "You cannot delete yourself" });
+    }
+
+    if (user.role === "Admin") {
+      return res
+        .status(403)
+        .json({ error: "You are not authorized to delete this user" });
+    }
+
+    await Session.deleteMany({ userId });
+    await File.deleteMany({ userId });
+    await Directory.deleteMany({ userId });
+    await User.findByIdAndDelete(userId);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
 };
