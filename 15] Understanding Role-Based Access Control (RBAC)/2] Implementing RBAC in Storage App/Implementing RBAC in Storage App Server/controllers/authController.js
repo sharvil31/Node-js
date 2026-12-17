@@ -34,12 +34,9 @@ export const loginWithGoogle = async (req, res, next) => {
 
   if (user) {
     if (user.deleted) {
-      return res
-        .status(403)
-        .json({
-          message:
-            "Your account has been deleted. Contact app admin to recover.",
-        });
+      return res.status(403).json({
+        error: "Your account has been deleted. Contact app admin to recover.",
+      });
     }
 
     // Restricting Multiple Device Access

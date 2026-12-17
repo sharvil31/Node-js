@@ -41,6 +41,15 @@
   background-color: crimson;
 }
 
+.delete-button:hover {
+  background-color: #aa0f2e;
+}
+
+.delete-button:disabled {
+  cursor: not-allowed;
+  background-color: gainsboro;
+}
+
 .logout-button:disabled {
   background-color: #ccc;
   cursor: not-allowed;

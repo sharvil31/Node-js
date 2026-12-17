@@ -11,7 +11,7 @@ export const register = async (req, res, next) => {
 
   if (user && user.deleted) {
     return res.status(403).json({
-      message: "Your account has been deleted. Contact app admin to recover.",
+      error: "Your account has been deleted. Contact app admin to recover.",
     });
   }
 
@@ -88,7 +88,7 @@ export const login = async (req, res) => {
 
   if (user.deleted) {
     return res.status(403).json({
-      message: "Your account has been deleted. Contact app admin to recover.",
+      error: "Your account has been deleted. Contact app admin to recover.",
     });
   }
 
@@ -207,9 +207,7 @@ export const deleteUserById = async (req, res, next) => {
   const { userId } = req.params;
   const { _id } = req.user;
   try {
-    console.log(req.user._id);
     const user = await User.findById(userId).lean();
-    console.log(user);
 
     if (userId === _id.toString()) {
       return res.status(403).json({ error: "You cannot delete yourself" });

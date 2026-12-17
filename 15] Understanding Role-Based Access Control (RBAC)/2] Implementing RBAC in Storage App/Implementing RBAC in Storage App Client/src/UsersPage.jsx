@@ -41,7 +41,7 @@ export default function UsersPage() {
   const deleteUser = async (user) => {
     const { id, email } = user;
     console.log(user);
-    
+
     if (userEmail === email) {
       alert("You are not allowed to delete yourself");
       return;
@@ -150,6 +150,10 @@ export default function UsersPage() {
                   <button
                     className="delete-button"
                     onClick={() => deleteUser(user)}
+                    disabled={user.email === userEmail}
+                    title={
+                      user.email === userEmail && "You cannot delete yourself"
+                    }
                   >
                     Delete
                   </button>
