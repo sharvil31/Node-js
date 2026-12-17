@@ -8,18 +8,19 @@ const BASE_URL = import.meta.env.VITE_BASE_URL;
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
   const [userName, setUserName] = useState("Guest User");
+  const [userEmail, setUserEmail] = useState("");
   const [userRole, setUserRole] = useState("User");
 
   const navigate = useNavigate();
 
   const logoutUser = async (user) => {
-    const { id, email } = user;
-    console.log(user)
-    if (userRole === "Manager" && user.role === "Admin") {
+    const { id, email, role } = user;
+    console.log(user);
+    if (userRole === "Manager" && role === "Admin") {
       alert("You are not authorized to logout this user");
       return;
     }
-    const isLogoutConfirmed = confirm(`You are about to logout a ${email}.`);
+    const isLogoutConfirmed = confirm(`You are about to logout ${email}.`);
     if (!isLogoutConfirmed) return;
     try {
       const response = await fetch(`${BASE_URL}/users/${id}/logout`, {
@@ -37,6 +38,33 @@ export default function UsersPage() {
     }
   };
 
+  const deleteUser = async (user) => {
+    const { id, email } = user;
+    console.log(user);
+    
+    if (userEmail === email) {
+      alert("You are not allowed to delete yourself");
+      return;
+    }
+
+    const isDeleteConfirmed = confirm(`You are about to delete ${email}.`);
+    if (!isDeleteConfirmed) return;
+    try {
+      const response = await fetch(`${BASE_URL}/users/${id}/delete`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (response.ok) {
+        console.log("User deleted successfully");
+        fetchUsers();
+      } else {
+        console.error("Delete failed");
+      }
+    } catch (err) {
+      console.error("Delete error:", err);
+    }
+  };
+
   async function fetchUser() {
     try {
       const response = await fetch(`${BASE_URL}/user`, {
@@ -47,6 +75,7 @@ export default function UsersPage() {
         // Set user info if logged in
         setUserName(data.name);
         setUserRole(data.role);
+        setUserEmail(data.email);
       } else if (response.status === 401) {
         navigate("/login");
       } else {
@@ -120,7 +149,7 @@ export default function UsersPage() {
                 <td>
                   <button
                     className="delete-button"
-                    onClick={() => console.log(user.id)}
+                    onClick={() => deleteUser(user)}
                   >
                     Delete
                   </button>
