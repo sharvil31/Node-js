@@ -14,6 +14,11 @@ app.get("/users/:id", async (req, res) => {
   }
   const userData = await getUser(req.params.id);
   await redisClient.json.set(redisKey, "$", userData);
+  // set TTL
+  // await redisClient.set("test", "hii", {
+  //   expiration: { type: "EX", value: 60 },
+  // });
+  await redisClient.expire(redisKey, 60 * 60 * 24);
   res.json(userData);
 });
 
