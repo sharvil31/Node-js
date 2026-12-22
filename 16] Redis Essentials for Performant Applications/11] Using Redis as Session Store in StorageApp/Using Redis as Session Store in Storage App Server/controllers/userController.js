@@ -119,22 +119,28 @@ export const login = async (req, res) => {
   const redisKey = `session:${sessionId}`;
   await redisClient.json.set(redisKey, "$", {
     userId: user._id,
+    rootDirId: user.rootDirId, // Auto converts to normal id from ObjectId when set in json
   });
+
+  const sessionExpiryTime = 60 * 1000 * 60 * 24 * 7;
+
+  await redisClient.expire(redisKey, sessionExpiryTime / 1000);
 
   res.cookie("sid", sessionId, {
     httpOnly: true,
     signed: true,
-    maxAge: 60 * 1000 * 60 * 24 * 7,
+    maxAge: sessionExpiryTime,
   });
   res.json({ message: "logged in" });
 };
 
-export const getCurrentUser = (req, res) => {
+export const getCurrentUser = async (req, res) => {
+  const user = await User.findById(req.user._id).lean();
   res.status(200).json({
-    name: req.user.name,
-    email: req.user.email,
-    picture: req.user.picture,
-    role: req.user.role,
+    name: user.name,
+    email: user.email,
+    picture: user.picture,
+    role: user.role,
   });
 };
 
@@ -156,7 +162,7 @@ export const getAllUsers = async (req, res) => {
 
 export const logout = async (req, res) => {
   const { sid } = req.signedCookies;
-  await Session.findByIdAndDelete(sid);
+  await redisClient.del(`session:${sid}`);
   res.clearCookie("sid");
   res.status(204).end();
 };
