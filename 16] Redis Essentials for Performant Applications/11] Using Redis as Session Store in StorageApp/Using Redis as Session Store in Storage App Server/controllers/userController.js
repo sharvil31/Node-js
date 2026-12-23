@@ -108,11 +108,19 @@ export const login = async (req, res) => {
   }
 
   // Restricting Multiple Device Access
-  // const allSessions = await Session.find({ userId: user.id });
+  const allSessions = await redisClient.ft.search(
+    "userIdIdx",
+    `@userId:{${user.id}}`,
+    {
+      RETURN: [],
+    },
+  );
 
-  // if (allSessions.length >= 2) {
-  //   await allSessions[0].deleteOne();
-  // }
+  console.log(allSessions.documents);
+
+  if (allSessions.total >= 2) {
+    await redisClient.del(allSessions.documents[0].id);
+  }
 
   // setting session in Redis
   const sessionId = crypto.randomUUID();
@@ -191,34 +199,6 @@ export const logoutAll = async (req, res) => {
   res.clearCookie("sid");
   res.status(204).end();
 };
-
-// export const deleteUserById = async (req, res, next) => {
-//   const { userId } = req.params;
-//   const { _id } = req.user;
-//   try {
-//     console.log(req.user._id)
-//     const user = await User.findById(userId).lean();
-//     console.log(user);
-
-//     if (userId === _id.toString()) {
-//       return res.status(403).json({ error: "You cannot delete yourself" });
-//     }
-
-//     if (user.role === "Admin") {
-//       return res
-//         .status(403)
-//         .json({ error: "You are not authorized to delete this user" });
-//     }
-
-//     await Session.deleteMany({ userId });
-//     await File.deleteMany({ userId });
-//     await Directory.deleteMany({ userId });
-//     await User.findByIdAndDelete(userId);
-//     res.status(204).end();
-//   } catch (error) {
-//     next(error);
-//   }
-// };
 
 export const deleteUserById = async (req, res, next) => {
   const { userId } = req.params;
