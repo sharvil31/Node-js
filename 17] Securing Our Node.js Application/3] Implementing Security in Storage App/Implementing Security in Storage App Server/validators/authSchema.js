@@ -1,0 +1,23 @@
+import * as z from "zod";
+
+export const loginSchema = z.object({
+  email: z.email("Please enter a valid email"),
+  password: z.string(),
+});
+
+export const otpSchema = z.object({
+  email: z.email("Please enter a valid email"),
+  otp: z
+    .string("Please enter a valid 4 digit OTP string")
+    .regex(/^\d{4}$/, "Please enter a valid 4 digit OTP"),
+});
+
+export const registerSchema = loginSchema.extend({
+  name: z
+    .string()
+    .min(3, "Minimum 3 characters required")
+    .max(100, "max 100 characters are allowed"),
+  otp: z
+    .string("Please enter a valid 4 digit OTP string")
+    .regex(/^\d{4}$/, "Please enter a valid 4 digit OTP"),
+});
