@@ -22,7 +22,8 @@ app.use((req, res, next) => {
   if (req.headers.accept?.includes("text/html")) {
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self'; script-src 'self' https://*.tailwindcss.com;\
+      "default-src 'self';\
+       script-src 'self' https://*.tailwindcss.com;\
        img-src 'self' https://images.unsplash.com;\
        style-src 'self' 'unsafe-inline';\
        connect-src 'self'",
