@@ -1,6 +1,7 @@
 import express from "express";
 import mongoose from "mongoose";
-import { createHash } from "crypto";
+import crypto, { createHash } from "crypto";
+import { readFile } from "fs/promises";
 
 const app = express();
 
@@ -25,17 +26,31 @@ const Post = mongoose.model("Post", postSchema);
 
 // Middleware
 
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
+  const nonce = crypto.randomBytes(16).toString("base64");
   if (req.headers.accept?.includes("text/html")) {
     res.setHeader(
+      // "Content-Security-Policy",
+      // "default-src 'self';\
+      //  script-src 'self' 'sha256-s8gF2GxlEBrrpBJCZvu9IeNvkbBSIArx7tBtiiAe6Rw=' 'sha256-uYeF7eHzVgKpiBg5fikv2NTctmJnxCfX1UhhlrizvNE=' 'report-sample';\
+      //  img-src 'self';\
+      //  style-src 'self';\
+      //  connect-src 'self';\
+      //  report-uri /csp-violations",
+
       "Content-Security-Policy",
-      "default-src 'self';\
-       script-src 'self' 'sha256-s8gF2GxlEBrrpBJCZvu9IeNvkbBSIArx7tBtiiAe6Rw=' 'sha256-uYeF7eHzVgKpiBg5fikv2NTctmJnxCfX1UhhlrizvNE=' 'report-sample';\
+      `default-src 'self';\
+       script-src 'self' 'nonce-${nonce}' 'report-sample';\
        img-src 'self';\
        style-src 'self';\
        connect-src 'self';\
-       report-uri /csp-violations",
+       report-uri /csp-violations`,
     );
+  }
+
+  if (req.url === "/") {
+    const indexHTMLFile = await readFile("./public/index.html", "utf-8");
+    return res.send(indexHTMLFile.replaceAll("${nonce}", nonce));
   }
   next();
 });
