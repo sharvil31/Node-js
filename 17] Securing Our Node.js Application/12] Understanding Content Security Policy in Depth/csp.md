@@ -140,3 +140,9 @@ Content-Security-Policy-Report-Only: default-src 'self'; report-uri /csp-violati
 CSP is a powerful and flexible tool to secure your web applications against client-side attacks. While it can be complex to configure initially, using CSP properly can drastically reduce the risk of XSS, clickjacking, and other browser-based exploits.
 
 > "Don't wait for a breach to enforce your content boundaries. CSP is your first line of browser defense."
+
+---
+
+## Resources
+
+youtube - https://youtu.be/eFbFMqaqSAk
