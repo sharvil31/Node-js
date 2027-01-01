@@ -26,7 +26,8 @@ app.use((req, res, next) => {
        script-src 'self' https://*.tailwindcss.com;\
        img-src 'self' https://images.unsplash.com;\
        style-src 'self' 'unsafe-inline';\
-       connect-src 'self'",
+       connect-src 'self';\
+       report-uri /csp-violations",
     );
   }
   next();
