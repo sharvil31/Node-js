@@ -1,9 +1,16 @@
 import express from "express";
 import mongoose from "mongoose";
+import { createHash } from "crypto";
 
 const app = express();
 
 app.use(express.json());
+
+// const hash = createHash("sha256")
+//   .update("console.log('hii');")
+//   .digest("base64");
+
+//   console.log(hash);
 
 await mongoose.connect(
   "mongodb://admin:admin@localhost/socialApp?authSource=admin",
@@ -23,9 +30,9 @@ app.use((req, res, next) => {
     res.setHeader(
       "Content-Security-Policy",
       "default-src 'self';\
-       script-src 'self' https://*.tailwindcss.com;\
-       img-src 'self' https://images.unsplash.com;\
-       style-src 'self' 'unsafe-inline';\
+       script-src 'self' 'sha256-s8gF2GxlEBrrpBJCZvu9IeNvkbBSIArx7tBtiiAe6Rw=' 'sha256-uYeF7eHzVgKpiBg5fikv2NTctmJnxCfX1UhhlrizvNE=' 'report-sample';\
+       img-src 'self';\
+       style-src 'self';\
        connect-src 'self';\
        report-uri /csp-violations",
     );
