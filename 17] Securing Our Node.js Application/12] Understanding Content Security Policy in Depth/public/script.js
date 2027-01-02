@@ -29,3 +29,19 @@ async function loadPosts() {
 }
 
 loadPosts();
+
+console.log(
+  "%cHold Up!",
+  "font-size: 48px; font-weight: bold; color: #5865F2; text-shadow: 1px 1px 0 black;"
+);
+
+console.log(
+  "%cIf someone told you to copy/paste something here you have an 11/10 chance you're being scammed.",
+  "font-size: 16px; color: white;"
+);
+
+console.log(
+  "%cPasting anything in here could give attackers access to your account.",
+  "font-size: 20px; color: red; font-weight: bold;"
+);
+
